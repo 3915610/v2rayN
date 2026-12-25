@@ -143,52 +143,31 @@ public partial class CoreConfigV2rayService
                     }
                 case EConfigType.Tsubasa:
                     {
-                        outbound.settings.servers =
-                        [
-                            new ServersItem4Ray {
-                                address = Global.Loopback,
-                                port = TsubasaEngineManager.GetOrAllocatePort(_node),
-                                method = null, password = null, users = null
-                            }
-                        ];
+                        outbound.settings.address = Global.Loopback;
+                        outbound.settings.port = TsubasaEngineManager.GetOrAllocatePort(_node);
                         FillOutboundMux(outbound);
                         outbound.settings.vnext = null;
+                        outbound.settings.servers = null;
                         outbound.streamSettings = null;
                         break;
                     }
                 case EConfigType.SOCKS:
                     {
-                        ServersItem4Ray serversItem;
-                        if (outbound.settings.servers.Count <= 0)
-                        {
-                            serversItem = new ServersItem4Ray();
-                            outbound.settings.servers.Add(serversItem);
-                        }
-                        else
-                        {
-                            serversItem = outbound.settings.servers.First();
-                        }
-                        serversItem.address = _node.Address;
-                        serversItem.port = _node.Port;
-                        serversItem.method = null;
-                        serversItem.password = null;
+                        outbound.settings.address = _node.Address;
+                        outbound.settings.port = _node.Port;
 
                         if (_node.Username.IsNotEmpty()
                             && _node.Password.IsNotEmpty())
                         {
-                            SocksUsersItem4Ray socksUsersItem = new()
-                            {
-                                user = _node.Username ?? "",
-                                pass = _node.Password,
-                                level = 1
-                            };
-
-                            serversItem.users = new List<SocksUsersItem4Ray>() { socksUsersItem };
+                            outbound.settings.user = _node.Username;
+                            outbound.settings.pass = _node.Password;
+                            outbound.settings.level = 1;
                         }
 
                         FillOutboundMux(outbound);
 
                         outbound.settings.vnext = null;
+                        outbound.settings.servers = null;
                         break;
                     }
                 case EConfigType.HTTP:

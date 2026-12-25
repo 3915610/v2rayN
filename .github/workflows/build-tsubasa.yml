@@ -61,6 +61,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ inputs.release_tag }}" v2rayN-tsubasa-windows-64.zip \
-            --title "v2rayN Tsubasa 7.24.7-tsubasa.1 (Windows x64)" \
-            --notes "基于 v2rayN 7.24.7 新增 Tsubasa 节点类型：tsubasa:// 导入链接、节点编辑、内置引擎 bin/tsubasa/tsubasa-engine.exe、系统代理/TUN/分流照常、端口跳跃字段。服务端一键部署见 https://github.com/3915610/tsubasa ，Android 客户端见 https://github.com/3915610/nekobox-tsubasa 。解压到独立目录运行，不要覆盖原版目录。首版未真机验证。" \
+            --title "v2rayN Tsubasa ${{ inputs.release_tag }} (Windows x64)" \
+            --notes "基于 v2rayN 7.24.7 新增 Tsubasa 节点类型：tsubasa:// 导入链接、节点编辑、内置引擎 bin/tsubasa/tsubasa-engine.exe、系统代理/TUN/分流照常、端口跳跃字段。服务端一键部署见 https://github.com/3915610/tsubasa ，Android 客户端见 https://github.com/3915610/nekobox-tsubasa 。解压到独立目录运行，不要覆盖原版目录。" \
             --latest || gh release upload "${{ inputs.release_tag }}" v2rayN-tsubasa-windows-64.zip --clobber
