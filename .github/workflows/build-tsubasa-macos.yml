@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-14
     strategy:
       fail-fast: false
       matrix:
@@ -172,7 +172,7 @@ jobs:
   release:
     if: ${{ inputs.release_tag != '' }}
     needs: build
-    runs-on: macos-latest
+    runs-on: macos-14
     permissions:
       contents: write
     concurrency:
