@@ -1,14 +1,28 @@
 # v2rayN Tsubasa
 
-**[Tsubasa 服务端与一键部署脚本](https://github.com/3915610/tsubasa) · [NekoBox Tsubasa（Android 客户端）](https://github.com/3915610/nekobox-tsubasa)**
+## 相关仓库
 
-本项目 fork 自 [2dust/v2rayN](https://github.com/2dust/v2rayN)，基于 7.24.7 新增 Tsubasa 节点类型。**目前仅支持 Windows x64，首版尚未经真机验证。**
+| 用途 | 仓库 | 下载 / 使用 |
+| --- | --- | --- |
+| Android 客户端 | [3915610/nekobox-tsubasa](https://github.com/3915610/nekobox-tsubasa) | [下载 APK（Releases）](https://github.com/3915610/nekobox-tsubasa/releases) |
+| Windows 客户端 | [3915610/v2rayN](https://github.com/3915610/v2rayN) | [下载 Windows x64 ZIP（Releases）](https://github.com/3915610/v2rayN/releases) |
+| 服务端协议与一键部署 | [3915610/tsubasa](https://github.com/3915610/tsubasa) | 见下方一键部署命令 |
+
+服务端一键部署（Linux，root 执行）：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/3915610/tsubasa/main/deploy/install.sh | sudo bash -s --
+```
+
+部署完成后把输出的 `tsubasa://import/v1/…` 导入链接粘贴到 Android 或 Windows 客户端即可。
+
+支持 Tsubasa 协议的 Windows 客户端，基于 7.24.7 新增 Tsubasa 节点类型。**目前仅支持 Windows x64。** 当前版本为 **`v7.24.7-tsubasa.3`**。
 
 ## 下载与运行
 
-从 [Releases](https://github.com/3915610/v2rayN/releases) 下载 Windows x64 ZIP 包，解压到独立目录后即可运行。包内已包含 xray、sing-box 等核心及 Tsubasa 引擎，无需另行下载。
+从 [Releases](https://github.com/3915610/v2rayN/releases) 下载最新版（`v7.24.7-tsubasa.3`）Windows x64 ZIP 包，解压到独立目录后即可运行。包内已包含 xray、sing-box 等核心及 Tsubasa 引擎，无需另行下载。
 
-**不要覆盖原版 v2rayN 目录。** 建议两版分目录使用，各自维护配置。数据库结构兼容，但配置互用未经验证；如需尝试迁移，请先备份 `guiConfigs` 目录。
+**不要覆盖原版 v2rayN 目录。** 建议两版分目录使用，各自维护配置。迁移原版配置：关闭两版后把原版目录下的 `guiConfigs` 整个文件夹复制到本版目录覆盖即可（节点、订阅、分组、路由规则都在里面）；只拷 `guiConfigs`，不要拷 `bin` 和 exe。
 
 ## 添加与分享节点
 
