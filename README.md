@@ -5,7 +5,7 @@
 | 用途 | 仓库 | 下载 / 使用 |
 | --- | --- | --- |
 | Android 客户端 | [3915610/nekobox-tsubasa](https://github.com/3915610/nekobox-tsubasa) | [下载 APK（Releases）](https://github.com/3915610/nekobox-tsubasa/releases) |
-| Windows 客户端 | [3915610/v2rayN](https://github.com/3915610/v2rayN) | [下载 Windows x64 ZIP（Releases）](https://github.com/3915610/v2rayN/releases) |
+| Windows / macOS 客户端 | [3915610/v2rayN](https://github.com/3915610/v2rayN) | [下载 Windows x64 / macOS ZIP（Releases）](https://github.com/3915610/v2rayN/releases) |
 | 服务端协议与一键部署 | [3915610/tsubasa](https://github.com/3915610/tsubasa) | 见下方一键部署命令 |
 
 服务端一键部署（Linux，root 执行）：
@@ -14,13 +14,23 @@
 curl -fsSL https://raw.githubusercontent.com/3915610/tsubasa/main/deploy/install.sh | sudo bash -s --
 ```
 
-部署完成后把输出的 `tsubasa://import/v1/…` 导入链接粘贴到 Android 或 Windows 客户端即可。
+部署完成后把输出的 `tsubasa://import/v1/…` 导入链接粘贴到 Android、Windows 或 macOS 客户端即可。
 
-支持 Tsubasa 协议的 Windows 客户端，基于 7.24.7 新增 Tsubasa 节点类型。**目前仅支持 Windows x64。** 当前版本为 **`v7.24.7-tsubasa.3`**。
+支持 Tsubasa 协议的 Windows / macOS 客户端，基于 7.24.7 新增 Tsubasa 节点类型。Windows x64 已真机验证；**macOS（Apple Silicon / Intel，Avalonia 版）为预览版，未真机验**。当前版本为 **`v7.24.7-tsubasa.3`**。
 
 ## 下载与运行
 
-从 [Releases](https://github.com/3915610/v2rayN/releases) 下载最新版（`v7.24.7-tsubasa.3`）Windows x64 ZIP 包，解压到独立目录后即可运行。包内已包含 xray、sing-box 等核心及 Tsubasa 引擎，无需另行下载。
+从 [Releases](https://github.com/3915610/v2rayN/releases) 下载最新版（`v7.24.7-tsubasa.3`）对应平台 ZIP 包，解压到独立目录后即可运行。包内已包含 xray、sing-box 等核心及 Tsubasa 引擎，无需另行下载。
+
+| 平台 | 文件 |
+| --- | --- |
+| Windows x64（WPF） | `v2rayN-tsubasa-windows-64.zip` |
+| macOS Apple Silicon（Avalonia，预览版） | `v2rayN-tsubasa-macos-arm64.zip` |
+| macOS Intel（Avalonia，预览版） | `v2rayN-tsubasa-macos-64.zip` |
+
+macOS 包解压后打开 `v2rayN.app`。**macOS 验证范围：**尚未做用户真机验收；CI 运行 Go 单元测试、核对两个包内的引擎架构，并在 Apple Silicon runner 上验证引擎可原生启动、坏配置输出 `TSUBASA_ERROR` 并非零退出。Intel 包未运行；GUI、真实节点握手、系统代理和 TUN 均未验收。
+
+**macOS 首次打开：**此预览版未做开发者签名或公证。确认 ZIP 来自本仓库 Release 后，在 Finder 中右键 `v2rayN.app` →「打开」；若系统未提供该选项，在解压目录运行 `xattr -dr com.apple.quarantine ./v2rayN.app` 后重试。
 
 **不要覆盖原版 v2rayN 目录。** 建议两版分目录使用，各自维护配置。迁移原版配置：关闭两版后把原版目录下的 `guiConfigs` 整个文件夹复制到本版目录覆盖即可（节点、订阅、分组、路由规则都在里面）；只拷 `guiConfigs`，不要拷 `bin` 和 exe。
 
@@ -36,7 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/3915610/tsubasa/main/deploy/install
 
 ## 流量转发与限制
 
-启动 Tsubasa 节点时，客户端会启动随包分发的 `bin/tsubasa/tsubasa-engine.exe`，由引擎在本机提供 SOCKS 入口。xray 或 sing-box 的出站流量转发到该入口，系统代理、TUN 和分流规则仍按原配置工作。
+启动 Tsubasa 节点时，客户端会启动随包分发的 `bin/tsubasa/tsubasa-engine`（Windows 为 `tsubasa-engine.exe`），由引擎在本机提供 SOCKS 入口。xray 或 sing-box 的出站流量转发到该入口，系统代理、TUN 和分流规则仍按原配置工作。
 
 - **TCP：** 通过 Tsubasa streams 传输，服务端需使用 `-streams` 参数启动。
 - **UDP：** 通过隧道转发数据包。
