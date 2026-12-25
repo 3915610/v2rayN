@@ -1,0 +1,48 @@
+name: publish tsubasa macos artifact
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+        type: string
+      release_tag:
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2rayN-tsubasa-macos-arm64
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: release-assets
+      - name: Publish macOS arm64 ZIP
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          asset=release-assets/v2rayN-tsubasa-macos-arm64.zip
+          test -s "$asset"
+          sha256sum "$asset"
+          notes="$RUNNER_TEMP/macos-release-notes.md"
+          cat > "$notes" <<'NOTES'
+          <!-- tsubasa-macos-preview -->
+          ### macOS 预览版（Apple Silicon，基于 v2rayN 7.24.7）
+
+          新增 `v2rayN-tsubasa-macos-arm64.zip`（Avalonia 版，含 xray/sing-box macOS 核心与 Tsubasa 引擎）。未做用户真机验收：CI（macos-26 arm64 runner）已验证 Go 单元测试、包内引擎架构与可执行位、引擎原生启动坏配置输出 TSUBASA_ERROR 非零退出；GUI、真实节点握手、系统代理、TUN 未验收。Intel 包因 macOS runner 容量多次未分配到机器，暂未出。
+
+          本包未做开发者签名或公证。解压后在 Finder 中右键 `v2rayN.app` →「打开」；若系统不提供该选项，在解压目录运行 `xattr -dr com.apple.quarantine ./v2rayN.app` 后重试。
+          NOTES
+          gh release upload "$RELEASE_TAG" "$asset" --clobber
+          gh release view "$RELEASE_TAG" --json body --jq '.body // ""' > "$RUNNER_TEMP/current-notes.md"
+          if ! grep -Fq '<!-- tsubasa-macos-preview -->' "$RUNNER_TEMP/current-notes.md"; then
+            { cat "$RUNNER_TEMP/current-notes.md"; printf '\n\n'; cat "$notes"; } > "$RUNNER_TEMP/merged-notes.md"
+            gh release edit "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/merged-notes.md"
+          fi
