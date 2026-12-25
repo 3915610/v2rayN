@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     strategy:
       fail-fast: false
       matrix:
@@ -170,9 +170,9 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: ${{ inputs.release_tag != '' }}
+    if: ${{ always() && inputs.release_tag != '' && needs.build.result != 'cancelled' }}
     needs: build
-    runs-on: macos-15
+    runs-on: macos-26
     permissions:
       contents: write
     concurrency:
@@ -196,13 +196,11 @@ jobs:
             echo "::error::Invalid release tag"
             exit 1
           fi
-          assets=(
-            release-assets/v2rayN-tsubasa-macos-arm64.zip
-            release-assets/v2rayN-tsubasa-macos-64.zip
-          )
-          for asset in "${assets[@]}"; do
-            test -s "$asset"
-          done
+          assets=(release-assets/v2rayN-tsubasa-macos-arm64.zip)
+          test -s "${assets[0]}"
+          if [[ -s release-assets/v2rayN-tsubasa-macos-64.zip ]]; then
+            assets+=(release-assets/v2rayN-tsubasa-macos-64.zip)
+          fi
           notes="$RUNNER_TEMP/macos-release-notes.md"
           cat > "$notes" <<'NOTES'
           <!-- tsubasa-macos-preview -->

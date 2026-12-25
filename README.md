@@ -26,7 +26,7 @@ curl -fsSL https://raw.githubusercontent.com/3915610/tsubasa/main/deploy/install
 | --- | --- |
 | Windows x64（WPF） | `v2rayN-tsubasa-windows-64.zip` |
 | macOS Apple Silicon（Avalonia，预览版） | `v2rayN-tsubasa-macos-arm64.zip` |
-| macOS Intel（Avalonia，预览版） | `v2rayN-tsubasa-macos-64.zip` |
+| macOS Intel（Avalonia，预览版） | `v2rayN-tsubasa-macos-64.zip`（runner 容量问题暂未出包） |
 
 macOS 包解压后打开 `v2rayN.app`。**macOS 验证范围：**尚未做用户真机验收；CI 运行 Go 单元测试、核对两个包内的引擎架构，并在 Apple Silicon runner 上验证引擎可原生启动、坏配置输出 `TSUBASA_ERROR` 并非零退出。Intel 包未运行；GUI、真实节点握手、系统代理和 TUN 均未验收。
 
