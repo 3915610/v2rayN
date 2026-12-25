@@ -141,6 +141,21 @@ public partial class CoreConfigV2rayService
                         outbound.settings.vnext = null;
                         break;
                     }
+                case EConfigType.Tsubasa:
+                    {
+                        outbound.settings.servers =
+                        [
+                            new ServersItem4Ray {
+                                address = Global.Loopback,
+                                port = TsubasaEngineManager.GetOrAllocatePort(_node),
+                                method = null, password = null, users = null
+                            }
+                        ];
+                        FillOutboundMux(outbound);
+                        outbound.settings.vnext = null;
+                        outbound.streamSettings = null;
+                        break;
+                    }
                 case EConfigType.SOCKS:
                     {
                         ServersItem4Ray serversItem;
@@ -311,7 +326,10 @@ public partial class CoreConfigV2rayService
             {
                 outbound.protocol = "hysteria";
             }
-            FillBoundStreamSettings(outbound);
+            if (_node.ConfigType != EConfigType.Tsubasa)
+            {
+                FillBoundStreamSettings(outbound);
+            }
         }
         catch (Exception ex)
         {

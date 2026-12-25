@@ -181,6 +181,15 @@ public partial class CoreConfigSingboxService
                         FillOutboundMux(outbound);
                         break;
                     }
+                case EConfigType.Tsubasa:
+                    {
+                        outbound.server = Global.Loopback;
+                        outbound.server_port = TsubasaEngineManager.GetOrAllocatePort(_node);
+                        outbound.version = "5";
+                        outbound.username = null;
+                        outbound.password = null;
+                        break;
+                    }
                 case EConfigType.SOCKS:
                     {
                         outbound.version = "5";

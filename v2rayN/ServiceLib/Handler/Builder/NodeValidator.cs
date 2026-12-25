@@ -59,7 +59,9 @@ public class NodeValidator
         var net = item.GetNetwork();
         if (coreType == ECoreType.sing_box)
         {
-            var transportError = ValidateSingboxTransport(item.ConfigType, net);
+            var transportError = item.ConfigType == EConfigType.Tsubasa
+                ? null
+                : ValidateSingboxTransport(item.ConfigType, net);
             if (transportError != null)
             {
                 v.Error(transportError);
@@ -103,6 +105,10 @@ public class NodeValidator
                     !string.IsNullOrEmpty(protocolExtra.SsMethod) &&
                     Global.SsSecuritiesInSingbox.Contains(protocolExtra.SsMethod),
                     string.Format(ResUI.MsgInvalidProperty, ResUI.TbSecurity3));
+                break;
+
+            case EConfigType.Tsubasa:
+                v.Assert(!item.Password.IsNullOrEmpty(), string.Format(ResUI.MsgInvalidProperty, ResUI.TbId3));
                 break;
         }
 

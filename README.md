@@ -1,80 +1,36 @@
-# v2rayN
+# v2rayN Tsubasa
 
-### A GUI client for Windows, Linux and macOS. Support [Xray](https://github.com/XTLS/Xray-core) and [sing-box](https://github.com/SagerNet/sing-box) and [others](https://github.com/2dust/v2rayN/wiki/List-of-supported-cores)
+**[Tsubasa 服务端与一键部署脚本](https://github.com/3915610/tsubasa) · [NekoBox Tsubasa（Android 客户端）](https://github.com/3915610/nekobox-tsubasa)**
 
-[![CodeFactor](https://www.codefactor.io/repository/github/2dust/v2rayn/badge)](https://www.codefactor.io/repository/github/2dust/v2rayn)
-[![Release](https://img.shields.io/github/v/release/2dust/v2rayN?logo=github&label=Release)](https://github.com/2dust/v2rayN/releases)
-[![Downloads](https://img.shields.io/github/downloads/2dust/v2rayN/latest/total?logo=github&label=Downloads)](https://github.com/2dust/v2rayN/releases)
-[![Telegram](https://img.shields.io/badge/Telegram-Chat-26A5E4?logo=telegram)](https://t.me/v2rayn)
- 
-[![Windows](https://img.shields.io/badge/Windows-supported-0078D6?logo=windows)](https://github.com/2dust/v2rayN) 
-[![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=000)](https://github.com/2dust/v2rayN) 
-[![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple)](https://github.com/2dust/v2rayN) 
-[![GPG Signed](https://img.shields.io/badge/GPG-signed-4B32C3?logo=gnuprivacyguard)](https://github.com/2dust/v2rayN)
+本项目 fork 自 [2dust/v2rayN](https://github.com/2dust/v2rayN)，基于 7.24.7 新增 Tsubasa 节点类型。**目前仅支持 Windows x64，首版尚未经真机验证。**
 
+## 下载与运行
 
----
+从 [Releases](https://github.com/3915610/v2rayN/releases) 下载 Windows x64 ZIP 包，解压到独立目录后即可运行。包内已包含 xray、sing-box 等核心及 Tsubasa 引擎，无需另行下载。
 
-## Download / 下载
+**不要覆盖原版 v2rayN 目录。** 建议两版分目录使用，各自维护配置。数据库结构兼容，但配置互用未经验证；如需尝试迁移，请先备份 `guiConfigs` 目录。
 
-Download the latest release here:
+## 添加与分享节点
 
-在这里下载最新版本：
+- **粘贴导入：** 复制服务端一键脚本输出的 `tsubasa://import/v1/<base64url JSON>` 链接，在客户端粘贴导入。此格式与 NekoBox Tsubasa 客户端通用。
+- **手动添加：** 在菜单中选择「添加 Tsubasa 服务器」，按服务端配置填写地址、端口、密码、FEC、obfs 和 paths。若启用端口跳跃，再设置 `Port Range` 和 `Port Hop Seconds`。
+- **分享导出：** 可将 Tsubasa 节点导出为相同格式的链接。链接包含节点密码，请勿公开发布。
 
-[https://github.com/2dust/v2rayN/releases](https://github.com/2dust/v2rayN/releases)
+### 端口跳跃
 
+例如，将 `Port Range` 设为 `30000-50000`、`Port Hop Seconds` 设为 `30`，表示每 30 秒在该范围内切换端口。服务端也必须为整个端口段配置 `REDIRECT` 转发，或直接监听该端口段；仅填写客户端字段不足以启用端口跳跃。部署方式见 [Tsubasa 服务端仓库](https://github.com/3915610/tsubasa)。
 
-> [!TIP]
-> v2rayN is the desktop version. For the mobile version, please visit the v2rayNG \
-> v2rayN 是电脑版，手机版请访问 v2rayNG
->
-> https://github.com/2dust/v2rayNG
+## 流量转发与限制
 
----
+启动 Tsubasa 节点时，客户端会启动随包分发的 `bin/tsubasa/tsubasa-engine.exe`，由引擎在本机提供 SOCKS 入口。xray 或 sing-box 的出站流量转发到该入口，系统代理、TUN 和分流规则仍按原配置工作。
 
-## Documentation / 使用文档
+- **TCP：** 通过 Tsubasa streams 传输，服务端需使用 `-streams` 参数启动。
+- **UDP：** 通过隧道转发数据包。
+- **IPv6：** 不支持 IPv6 目标。
+- **策略组与代理链：** 直接使用单个 Tsubasa 节点及节点测速正常；作为策略组或代理链的内嵌子节点时，Tsubasa 引擎不会自动启动。
 
-Read the Wiki for usage guides and configuration details.
+## 构建
 
-请阅读 Wiki 获取使用说明和配置教程。
+构建流程见 GitHub Actions 工作流 [`.github/workflows/build-tsubasa.yml`](.github/workflows/build-tsubasa.yml)。Tsubasa 引擎使用 Go 编写，源码位于 [`tsubasa-engine/`](tsubasa-engine/)。
 
-[https://github.com/2dust/v2rayN/wiki](https://github.com/2dust/v2rayN/wiki)
-
----
-
-## Supported Platforms / 支持平台
-
-| Platform / 平台 | x64 | x86 | arm64 | riscv64 | loong64 |
-| --- | --- | --- | --- | --- | --- |
-| Windows | ✅ | ✅ | ✅ | - | - |
-| Linux | ✅ | - | ✅ | ✅ | ✅ |
-| macOS | ✅ | - | ✅ | - | - |
-
-Minimum OS requirements: [Release files introduction](https://github.com/2dust/v2rayN/wiki/Release-files-introduction) / 最低系统要求：[发布文件介绍](https://github.com/2dust/v2rayN/wiki/Release-files-introduction)
-
----
-
-## GPG Verification / GPG 签名校验
-
-Release files are signed with GPG to verify authenticity and integrity, helping prevent mirror, ISP, or CDN hijacking.
-
-发布文件已使用 GPG 签名，可用于校验文件真实性与完整性，预防镜像站、运营商或 CDN 劫持。
-
-### Fingerprint / 公钥指纹
-
-```text
-7694 5E9F 3E9A 168F 8070 F195 805D 661C
-134D FAF6 8903 C199 463C 31E5 AE90 3AE0
-```
-
----
-
-## Community / 社区
-
-Telegram Group / Telegram 群组：
-
-[https://t.me/v2rayN](https://t.me/v2rayN)
-
-Telegram Channel / Telegram 频道：
-
-[https://t.me/github_2dust](https://t.me/github_2dust)
+许可证：[GPL-3.0](LICENSE)。

@@ -1,0 +1,66 @@
+name: build tsubasa windows x64
+on:
+  push:
+    branches: [tsubasa]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        required: false
+        type: string
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.1xx'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+      - name: Build tsubasa engine
+        shell: bash
+        working-directory: tsubasa-engine
+        run: |
+          go test ./...
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o tsubasa-engine.exe .
+          ls -l tsubasa-engine.exe
+      - name: Build v2rayN WPF
+        shell: bash
+        working-directory: ./v2rayN
+        run: dotnet publish ./v2rayN/v2rayN.csproj -c Release -r win-x64 -p:SelfContained=true -p:EnableWindowsTargeting=true -o $GITHUB_WORKSPACE/pkg
+      - name: Merge cores and engine
+        shell: bash
+        run: |
+          curl -sL -o core-bin.zip "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip"
+          mkdir -p corebin && unzip -q -o core-bin.zip -d corebin
+          ls corebin
+          # core-bin zip contains bin/ etc at some level; merge its contents into pkg
+          SRC=$(find corebin -maxdepth 2 -name bin -type d | head -1)
+          if [ -n "$SRC" ]; then cp -r "$(dirname "$SRC")"/. pkg/; else cp -r corebin/. pkg/; fi
+          mkdir -p pkg/bin/tsubasa
+          cp tsubasa-engine/tsubasa-engine.exe pkg/bin/tsubasa/
+          find pkg -name '*.pdb' -delete
+          ls pkg; ls pkg/bin; ls pkg/bin/tsubasa
+      - name: Zip package
+        shell: bash
+        run: |
+          cd pkg && 7z a -tZip ../v2rayN-tsubasa-windows-64.zip . -mx1 >/dev/null && cd ..
+          ls -l v2rayN-tsubasa-windows-64.zip
+          sha256sum v2rayN-tsubasa-windows-64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2rayN-tsubasa-windows-64
+          path: v2rayN-tsubasa-windows-64.zip
+      - name: Release
+        if: inputs.release_tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.release_tag }}" v2rayN-tsubasa-windows-64.zip \
+            --title "v2rayN Tsubasa 7.24.7-tsubasa.1 (Windows x64)" \
+            --notes "基于 v2rayN 7.24.7 新增 Tsubasa 节点类型：tsubasa:// 导入链接、节点编辑、内置引擎 bin/tsubasa/tsubasa-engine.exe、系统代理/TUN/分流照常、端口跳跃字段。服务端一键部署见 https://github.com/3915610/tsubasa ，Android 客户端见 https://github.com/3915610/nekobox-tsubasa 。解压到独立目录运行，不要覆盖原版目录。首版未真机验证。" \
+            --latest || gh release upload "${{ inputs.release_tag }}" v2rayN-tsubasa-windows-64.zip --clobber

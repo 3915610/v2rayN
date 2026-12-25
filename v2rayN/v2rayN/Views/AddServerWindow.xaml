@@ -981,6 +981,32 @@
                         Margin="{StaticResource Margin4}"
                         HorizontalAlignment="Left" />
                 </Grid>
+                <Grid x:Name="gridTsubasa" Grid.Row="2" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Row="0" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Style="{StaticResource ToolbarTextBlock}" Text="密码" />
+                    <TextBox x:Name="txtTsubasaPassword" Grid.Row="0" Grid.Column="1" Width="400" Margin="{StaticResource Margin4}" Style="{StaticResource DefTextBox}" />
+                    <TextBlock Grid.Row="1" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Style="{StaticResource ToolbarTextBlock}" Text="FEC" />
+                    <ToggleButton x:Name="togTsubasaFec" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                    <TextBlock Grid.Row="2" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Style="{StaticResource ToolbarTextBlock}" Text="Obfs" />
+                    <ToggleButton x:Name="togTsubasaObfs" Grid.Row="2" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                    <TextBlock Grid.Row="3" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Style="{StaticResource ToolbarTextBlock}" Text="Paths (1-16)" />
+                    <TextBox x:Name="txtTsubasaPaths" Grid.Row="3" Grid.Column="1" Width="200" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" Style="{StaticResource DefTextBox}" />
+                    <TextBlock Grid.Row="4" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Style="{StaticResource ToolbarTextBlock}" Text="Port Range (如 15300-15307)" />
+                    <TextBox x:Name="txtTsubasaPortRange" Grid.Row="4" Grid.Column="1" Width="400" Margin="{StaticResource Margin4}" Style="{StaticResource DefTextBox}" />
+                    <TextBlock Grid.Row="5" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Style="{StaticResource ToolbarTextBlock}" Text="Port Hop Seconds (0 或 &gt;=5)" />
+                    <TextBox x:Name="txtTsubasaPortHopSeconds" Grid.Row="5" Grid.Column="1" Width="200" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" Style="{StaticResource DefTextBox}" />
+                </Grid>
 
                 <Separator
                     x:Name="sepa2"

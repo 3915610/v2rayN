@@ -99,6 +99,14 @@ public class ProfileItem
 
                 break;
 
+            case EConfigType.Tsubasa:
+                if (Password.IsNullOrEmpty())
+                {
+                    return false;
+                }
+
+                break;
+
             case EConfigType.Shadowsocks:
                 if (Password.IsNullOrEmpty())
                 {

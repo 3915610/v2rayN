@@ -71,6 +71,12 @@ public class CoreManager
         }
 
         var node = mainContext.Node;
+        var engines = new[] { node, preContext?.Node }.OfType<ProfileItem>()
+            .Where(p => p.ConfigType == EConfigType.Tsubasa).DistinctBy(p => p.IndexId).ToList();
+        foreach (var engine in engines)
+        {
+            TsubasaEngineManager.GetOrAllocatePort(engine);
+        }
         var fileName = Utils.GetBinConfigPath(Global.CoreConfigFileName);
         var result = await CoreConfigHandler.GenerateClientConfig(mainContext, fileName);
         if (result.Success != true)
@@ -91,6 +97,16 @@ public class CoreManager
             await WindowsUtils.RemoveTunDevice();
         }
 
+        foreach (var engine in engines)
+        {
+            var error = await TsubasaEngineManager.EnsureStartedAsync(engine, true, _updateFunc, AddProcessJob);
+            if (error != null)
+            {
+                await TsubasaEngineManager.StopMainAsync();
+                await UpdateFunc(true, error);
+                return;
+            }
+        }
         await CoreStart(mainContext);
         await WaitForProxyPort(preContext);
         await CoreStartPreService(preContext);
@@ -105,6 +121,16 @@ public class CoreManager
 
     public async Task<ProcessService?> LoadCoreConfigSpeedtest(List<ServerTestItem> selecteds)
     {
+        var engines = new Dictionary<string, ProfileItem>();
+        foreach (var item in selecteds)
+        {
+            var profile = item.Profile ?? await AppManager.Instance.GetProfileItem(item.IndexId);
+            if (profile?.ConfigType == EConfigType.Tsubasa)
+            {
+                engines[profile.IndexId] = profile;
+                TsubasaEngineManager.GetOrAllocatePort(profile);
+            }
+        }
         var coreType = selecteds.FirstOrDefault()?.CoreType == ECoreType.sing_box ? ECoreType.sing_box : ECoreType.Xray;
         var fileName = string.Format(Global.CoreSpeedtestConfigFileName, Utils.GetGuid(false));
         var configPath = Utils.GetBinConfigPath(fileName);
@@ -118,6 +144,19 @@ public class CoreManager
         await UpdateFunc(false, string.Format(ResUI.StartService, DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")));
         await UpdateFunc(false, configPath);
 
+        var started = new List<string>();
+        foreach (var engine in engines.Values)
+        {
+            var error = await TsubasaEngineManager.EnsureStartedAsync(engine, false, _updateFunc, AddProcessJob);
+            if (error != null)
+            {
+                foreach (var id in started)
+                    await TsubasaEngineManager.StopAsync(id, onlyIfNotMain: true);
+                await UpdateFunc(true, error);
+                return null;
+            }
+            started.Add(engine.IndexId);
+        }
         var coreInfo = CoreInfoManager.Instance.GetCoreInfo(coreType);
         return await RunProcess(coreInfo, fileName, true, false);
     }
@@ -130,6 +169,10 @@ public class CoreManager
             return null;
         }
 
+        if (node.ConfigType == EConfigType.Tsubasa)
+        {
+            TsubasaEngineManager.GetOrAllocatePort(node);
+        }
         var fileName = string.Format(Global.CoreSpeedtestConfigFileName, Utils.GetGuid(false));
         var configPath = Utils.GetBinConfigPath(fileName);
         var (context, _) = await CoreConfigContextBuilder.Build(_config, node);
@@ -139,6 +182,16 @@ public class CoreManager
             return null;
         }
 
+        if (node.ConfigType == EConfigType.Tsubasa)
+        {
+            var error = await TsubasaEngineManager.EnsureStartedAsync(node, false, _updateFunc, AddProcessJob);
+            if (error != null)
+            {
+                await TsubasaEngineManager.StopAsync(node.IndexId, onlyIfNotMain: true);
+                await UpdateFunc(true, error);
+                return null;
+            }
+        }
         var coreType = context.RunCoreType;
         var coreInfo = CoreInfoManager.Instance.GetCoreInfo(coreType);
         return await RunProcess(coreInfo, fileName, true, false);
@@ -172,6 +225,7 @@ public class CoreManager
         {
             Logging.SaveLog(_tag, ex);
         }
+        await TsubasaEngineManager.StopMainAsync();
     }
 
     #region Private

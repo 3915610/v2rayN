@@ -45,6 +45,13 @@ public record ProtocolExtraItem
     public int? InsecureConcurrency { get; init; }
     public bool? NaiveQuic { get; init; }
 
+    // tsubasa
+    public bool? TsubasaFec { get; init; }
+    public bool? TsubasaObfs { get; init; }
+    public int? TsubasaPaths { get; init; }
+    public string? TsubasaPortRange { get; init; }
+    public int? TsubasaPortHopSeconds { get; init; }
+
     // group profile
     public string? GroupType { get; init; }
     public string? ChildItems { get; init; }

@@ -83,6 +83,21 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
     public partial bool NaiveQuic { get; set; }
 
     [Reactive]
+    public partial bool TsubasaFec { get; set; }
+
+    [Reactive]
+    public partial bool TsubasaObfs { get; set; }
+
+    [Reactive]
+    public partial string TsubasaPaths { get; set; }
+
+    [Reactive]
+    public partial string TsubasaPortRange { get; set; }
+
+    [Reactive]
+    public partial string TsubasaPortHopSeconds { get; set; }
+
+    [Reactive]
     public partial string HttpHeadersJson { get; set; }
 
     [Reactive]
@@ -314,6 +329,11 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         CongestionControl = protocolExtra.CongestionControl ?? string.Empty;
         InsecureConcurrency = protocolExtra.InsecureConcurrency > 0 ? protocolExtra.InsecureConcurrency : null;
         NaiveQuic = protocolExtra.NaiveQuic ?? false;
+        TsubasaFec = protocolExtra.TsubasaFec ?? false;
+        TsubasaObfs = protocolExtra.TsubasaObfs ?? false;
+        TsubasaPaths = protocolExtra.TsubasaPaths?.ToString() ?? string.Empty;
+        TsubasaPortRange = protocolExtra.TsubasaPortRange ?? string.Empty;
+        TsubasaPortHopSeconds = protocolExtra.TsubasaPortHopSeconds?.ToString() ?? string.Empty;
         HttpHeadersJson = protocolExtra.HttpHeaders ?? string.Empty;
         Hy2RealmUrl = protocolExtra.Hy2RealmUrl ?? string.Empty;
         GeckoMinPacketSize = protocolExtra.GeckoMinPacketSize.ToInt();
@@ -435,6 +455,11 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             CongestionControl = CongestionControl.NullIfEmpty(),
             InsecureConcurrency = InsecureConcurrency > 0 ? InsecureConcurrency : null,
             NaiveQuic = NaiveQuic ? true : null,
+            TsubasaFec = TsubasaFec ? true : null,
+            TsubasaObfs = TsubasaObfs ? true : null,
+            TsubasaPaths = int.TryParse(TsubasaPaths, out var tsubasaPaths) ? tsubasaPaths : null,
+            TsubasaPortRange = TsubasaPortRange.NullIfEmpty(),
+            TsubasaPortHopSeconds = int.TryParse(TsubasaPortHopSeconds, out var tsubasaHopSeconds) ? tsubasaHopSeconds : null,
             Hy2RealmUrl = realm?.ToUri().NullIfEmpty(),
             GeckoMinPacketSize = GeckoMinPacketSize > 0 ? GeckoMinPacketSize.ToString() : null,
             GeckoMaxPacketSize = GeckoMaxPacketSize > 0 ? GeckoMaxPacketSize.ToString() : null,

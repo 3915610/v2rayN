@@ -138,6 +138,15 @@ public partial class AddServerWindow
                             this.Bind(ViewModel, vm => vm.InsecureConcurrency, v => v.txtInsecureConcurrency12.Text).DisposeWith(currentTypeDisposables);
                             this.Bind(ViewModel, vm => vm.Uot, v => v.togUotEnabled12.IsChecked).DisposeWith(currentTypeDisposables);
                             break;
+
+                        case EConfigType.Tsubasa:
+                            this.Bind(ViewModel, vm => vm.SelectedSource.Password, v => v.txtTsubasaPassword.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsubasaFec, v => v.togTsubasaFec.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsubasaObfs, v => v.togTsubasaObfs.IsChecked).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsubasaPaths, v => v.txtTsubasaPaths.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsubasaPortRange, v => v.txtTsubasaPortRange.Text).DisposeWith(currentTypeDisposables);
+                            this.Bind(ViewModel, vm => vm.TsubasaPortHopSeconds, v => v.txtTsubasaPortHopSeconds.Text).DisposeWith(currentTypeDisposables);
+                            break;
                     }
                 })
                 .DisposeWith(disposables);
@@ -282,6 +291,14 @@ public partial class AddServerWindow
                 togAllowInsecure.IsEnabled = false;
 
                 cmbCongestionControl12.ItemsSource = Global.NaiveCongestionControls;
+                break;
+
+            case EConfigType.Tsubasa:
+                gridTsubasa.Visibility = Visibility.Visible;
+                sepa2.Visibility = Visibility.Collapsed;
+                gridTransport.Visibility = Visibility.Collapsed;
+                gridTls.Visibility = Visibility.Collapsed;
+                gridFinalmask.Visibility = Visibility.Collapsed;
                 break;
         }
         cmbStreamSecurity.ItemsSource = lstStreamSecurity;

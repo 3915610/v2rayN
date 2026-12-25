@@ -767,6 +767,25 @@
                         Margin="{StaticResource Margin4}"
                         HorizontalAlignment="Left" />
                 </Grid>
+                <Grid
+                    x:Name="gridTsubasa"
+                    Grid.Row="2"
+                    ColumnDefinitions="300,Auto"
+                    IsVisible="False"
+                    RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                    <TextBlock Grid.Row="0" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Text="密码" />
+                    <TextBox x:Name="txtTsubasaPassword" Grid.Row="0" Grid.Column="1" Width="400" Margin="{StaticResource Margin4}" />
+                    <TextBlock Grid.Row="1" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Text="FEC" />
+                    <ToggleSwitch x:Name="togTsubasaFec" Grid.Row="1" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                    <TextBlock Grid.Row="2" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Text="Obfs" />
+                    <ToggleSwitch x:Name="togTsubasaObfs" Grid.Row="2" Grid.Column="1" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                    <TextBlock Grid.Row="3" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Text="Paths (1-16)" />
+                    <TextBox x:Name="txtTsubasaPaths" Grid.Row="3" Grid.Column="1" Width="200" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                    <TextBlock Grid.Row="4" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Text="Port Range (如 15300-15307)" />
+                    <TextBox x:Name="txtTsubasaPortRange" Grid.Row="4" Grid.Column="1" Width="400" Margin="{StaticResource Margin4}" />
+                    <TextBlock Grid.Row="5" Margin="{StaticResource Margin4}" VerticalAlignment="Center" Text="Port Hop Seconds (0 或 &gt;=5)" />
+                    <TextBox x:Name="txtTsubasaPortHopSeconds" Grid.Row="5" Grid.Column="1" Width="200" Margin="{StaticResource Margin4}" HorizontalAlignment="Left" />
+                </Grid>
 
                 <Separator
                     x:Name="sepa2"

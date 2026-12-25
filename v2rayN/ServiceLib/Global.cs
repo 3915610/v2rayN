@@ -235,6 +235,7 @@ public class Global
         { EConfigType.TUIC, "tuic://" },
         { EConfigType.WireGuard, "wireguard://" },
         { EConfigType.Anytls, "anytls://" },
+        { EConfigType.Tsubasa, "tsubasa://" },
         { EConfigType.Naive, "naive://" }
     };
 
@@ -250,6 +251,7 @@ public class Global
         { EConfigType.TUIC, "tuic" },
         { EConfigType.WireGuard, "wireguard" },
         { EConfigType.Anytls, "anytls" },
+        { EConfigType.Tsubasa, "socks" },
         { EConfigType.Naive, "naive" }
     };
 
@@ -354,6 +356,7 @@ public class Global
 
     public static readonly HashSet<EConfigType> XraySupportConfigType =
     [
+        EConfigType.Tsubasa,
         EConfigType.VMess,
         EConfigType.VLESS,
         EConfigType.Shadowsocks,
@@ -366,6 +369,7 @@ public class Global
 
     public static readonly HashSet<EConfigType> SingboxSupportConfigType =
     [
+        EConfigType.Tsubasa,
         EConfigType.VMess,
         EConfigType.VLESS,
         EConfigType.Shadowsocks,
@@ -645,6 +649,7 @@ public class Global
         { ECoreType.overtls, "ShadowsocksR-Live/overtls" },
         { ECoreType.shadowquic, "spongebob888/shadowquic" },
         { ECoreType.mieru, "enfein/mieru" },
+        { ECoreType.tsubasa, "3915610/v2rayN" },
         { ECoreType.v2rayN, "2dust/v2rayN" },
     };
 

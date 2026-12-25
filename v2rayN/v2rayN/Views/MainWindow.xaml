@@ -133,6 +133,10 @@
                                     x:Name="menuAddNaiveServer"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuAddNaiveServer}" />
+                                <MenuItem
+                                    x:Name="menuAddTsubasaServer"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="添加 Tsubasa 服务器" />
                             </MenuItem>
                         </Menu>
                         <Separator />

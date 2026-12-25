@@ -278,6 +278,15 @@ public sealed class CoreInfoManager
 
                 new CoreInfo
                 {
+                    CoreType = ECoreType.tsubasa,
+                    CoreExes = [ "tsubasa-engine" ],
+                    Arguments = "-config {0}",
+                    Url = GetCoreUrl(ECoreType.tsubasa),
+                    AbsolutePath = false,
+                },
+
+                new CoreInfo
+                {
                     CoreType = ECoreType.mieru,
                     CoreExes = [ "mieru" ],
                     Arguments = "run",

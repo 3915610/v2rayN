@@ -294,6 +294,7 @@ public static class ConfigHandler
             EConfigType.WireGuard => await AddWireguardServer(config, item),
             EConfigType.Anytls => await AddAnytlsServer(config, item),
             EConfigType.Naive => await AddNaiveServer(config, item),
+            EConfigType.Tsubasa => await AddTsubasaServer(config, item),
             _ => -1,
         };
         return ret;
@@ -993,6 +994,43 @@ public static class ConfigHandler
         return 0;
     }
 
+    public static async Task<int> AddTsubasaServer(Config config, ProfileItem profileItem, bool toFile = true)
+    {
+        profileItem.ConfigType = EConfigType.Tsubasa;
+        profileItem.Address = profileItem.Address.TrimEx();
+        profileItem.Password = profileItem.Password.TrimEx();
+        profileItem.Network = string.Empty;
+        profileItem.StreamSecurity = string.Empty;
+        profileItem.Fingerprint = string.Empty;
+        profileItem.Alpn = string.Empty;
+
+        var extra = profileItem.GetProtocolExtra();
+        if (profileItem.Address.IsNullOrEmpty() || profileItem.Password.IsNullOrEmpty()
+            || profileItem.Port is < 1 or > 65535
+            || extra.TsubasaPaths is < 1 or > 16
+            || extra.TsubasaPortHopSeconds is < 0 or (> 0 and < 5))
+        {
+            return -1;
+        }
+
+        if (!string.IsNullOrEmpty(extra.TsubasaPortRange))
+        {
+            var range = Regex.Match(extra.TsubasaPortRange, @"\A([0-9]{1,5})-([0-9]{1,5})\z");
+            if (!range.Success)
+            {
+                return -1;
+            }
+            var first = int.Parse(range.Groups[1].Value);
+            var last = int.Parse(range.Groups[2].Value);
+            if (first < 1 || first > last || last > 65535)
+            {
+                return -1;
+            }
+        }
+        await AddServerCommon(config, profileItem, toFile);
+        return 0;
+    }
+
     /// <summary>
     /// Sort the server list by the specified column
     /// Updates the sort order in the profile extension data
@@ -1685,6 +1723,7 @@ public static class ConfigHandler
                 EConfigType.WireGuard => await AddWireguardServer(config, profileItem, false),
                 EConfigType.Anytls => await AddAnytlsServer(config, profileItem, false),
                 EConfigType.Naive => await AddNaiveServer(config, profileItem, false),
+                EConfigType.Tsubasa => await AddTsubasaServer(config, profileItem, false),
                 _ => -1,
             };
 
@@ -2012,6 +2051,7 @@ public static class ConfigHandler
                     EConfigType.WireGuard => await AddWireguardServer(config, profileItem, false),
                     EConfigType.Anytls => await AddAnytlsServer(config, profileItem, false),
                     EConfigType.Naive => await AddNaiveServer(config, profileItem, false),
+                    EConfigType.Tsubasa => await AddTsubasaServer(config, profileItem, false),
                     EConfigType.PolicyGroup or EConfigType.ProxyChain => await AddServerCommon(config, profileItem, false),
                     EConfigType.Outbound => await AddCustomOutboundServer(config, profileItem, true, false),
                     _ => -1,

@@ -10,6 +10,8 @@ public class ProcessService : IDisposable
     public IntPtr Handle => _process.Handle;
     public bool HasExited => _process.HasExited;
 
+    public Task WaitForExitAsync(CancellationToken token) => _process.WaitForExitAsync(token);
+
     public ProcessService(
         string fileName,
         string arguments,
@@ -17,7 +19,8 @@ public class ProcessService : IDisposable
         bool displayLog,
         bool redirectInput,
         Dictionary<string, string>? environmentVars,
-        Func<bool, string, Task>? updateFunc)
+        Func<bool, string, Task>? updateFunc,
+        Action<string>? lineCallback = null)
     {
         _updateFunc = updateFunc;
 
@@ -49,7 +52,7 @@ public class ProcessService : IDisposable
 
         if (displayLog)
         {
-            RegisterEventHandlers();
+            RegisterEventHandlers(lineCallback);
         }
     }
 
@@ -116,30 +119,20 @@ public class ProcessService : IDisposable
         }
     }
 
-    private void RegisterEventHandlers()
+    private void RegisterEventHandlers(Action<string>? lineCallback)
     {
         void dataHandler(object sender, DataReceivedEventArgs e)
         {
             if (e.Data.IsNotEmpty())
             {
+                lineCallback?.Invoke(e.Data);
                 _ = _updateFunc?.Invoke(false, e.Data + Environment.NewLine);
             }
         }
 
+        // Keep reading through EOF: a final diagnostic may arrive after Exited.
         _process.OutputDataReceived += dataHandler;
         _process.ErrorDataReceived += dataHandler;
-
-        _process.Exited += (s, e) =>
-        {
-            try
-            {
-                _process.OutputDataReceived -= dataHandler;
-                _process.ErrorDataReceived -= dataHandler;
-            }
-            catch
-            {
-            }
-        };
     }
 
     public void Dispose()

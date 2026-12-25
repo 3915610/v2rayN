@@ -269,6 +269,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             {
                 await processService?.StopAsync();
             }
+            foreach (var it in selecteds.Where(it => it.ConfigType == EConfigType.Tsubasa))
+            {
+                await TsubasaEngineManager.StopAsync(it.IndexId, onlyIfNotMain: true);
+            }
         }
         return true;
     }
@@ -349,6 +353,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             {
                 await processService?.StopAsync();
             }
+            foreach (var it in selecteds.Where(it => it.ConfigType == EConfigType.Tsubasa))
+            {
+                await TsubasaEngineManager.StopAsync(it.IndexId, onlyIfNotMain: true);
+            }
         }
         return true;
     }
@@ -409,6 +417,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                     if (processService != null)
                     {
                         await processService?.StopAsync();
+                    }
+                    if (it.ConfigType == EConfigType.Tsubasa)
+                    {
+                        await TsubasaEngineManager.StopAsync(it.IndexId, onlyIfNotMain: true);
                     }
                     concurrencySemaphore.Release();
                 }
