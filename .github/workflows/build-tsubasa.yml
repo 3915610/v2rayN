@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           curl -sL -o core-bin.zip "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-windows-64.zip"
-          mkdir -p corebin && unzip -q -o core-bin.zip -d corebin
+          mkdir -p corebin && 7z x -y core-bin.zip -ocorebin >/dev/null
           ls corebin
           # core-bin zip contains bin/ etc at some level; merge its contents into pkg
           SRC=$(find corebin -maxdepth 2 -name bin -type d | head -1)
