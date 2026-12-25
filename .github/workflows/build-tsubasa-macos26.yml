@@ -1,0 +1,227 @@
+name: build tsubasa macos26
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag；留空时只上传 Actions artifacts'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            goarch: arm64
+            suffix: macos-arm64
+          - arch: x64
+            goarch: amd64
+            suffix: macos-64
+    env:
+      RID: osx-${{ matrix.arch }}
+      SUFFIX: ${{ matrix.suffix }}
+      ARCH: ${{ matrix.arch }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.1xx'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          cache: false
+
+      - name: Test and build Tsubasa engine
+        working-directory: tsubasa-engine
+        shell: bash
+        env:
+          ENGINE_GOARCH: ${{ matrix.goarch }}
+        run: |
+          go test ./...
+          GOOS=darwin GOARCH="$ENGINE_GOARCH" CGO_ENABLED=0 go build \
+            -trimpath -ldflags '-s -w' -o "$RUNNER_TEMP/tsubasa-engine" .
+
+      - name: Publish Avalonia Desktop and upstream helper
+        shell: bash
+        run: |
+          contents="$RUNNER_TEMP/package/v2rayN.app/Contents"
+          mkdir -p "$contents/MacOS" "$contents/Resources"
+          dotnet publish v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj \
+            -c Release -r "$RID" -p:SelfContained=true -o "$contents/MacOS"
+          dotnet publish v2rayN/AmazTool/AmazTool.csproj \
+            -c Release -r "$RID" -p:SelfContained=true -p:PublishTrimmed=true \
+            -o "$contents/MacOS"
+
+      - name: Merge cores and package the app
+        shell: bash
+        run: |
+          contents="$RUNNER_TEMP/package/v2rayN.app/Contents"
+          dest="$contents/MacOS"
+          core="$RUNNER_TEMP/core-bin"
+          mkdir -p "$core"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$RUNNER_TEMP/core-bin.zip" "https://github.com/2dust/v2rayN-core-bin/raw/refs/heads/master/v2rayN-${SUFFIX}.zip"
+          ditto -x -k "$RUNNER_TEMP/core-bin.zip" "$core"
+          if [[ -d "$core/v2rayN-${SUFFIX}/bin" ]]; then
+            src="$core/v2rayN-${SUFFIX}"
+          elif [[ -d "$core/bin" ]]; then
+            src="$core"
+          else
+            echo "::error::Missing bin/ in v2rayN-${SUFFIX}.zip"
+            exit 1
+          fi
+          ditto "$src" "$dest"
+          mkdir -p "$dest/bin/tsubasa"
+          install -m 0755 "$RUNNER_TEMP/tsubasa-engine" "$dest/bin/tsubasa/tsubasa-engine"
+          find "$dest" -type f -name '*.pdb' -delete
+          while IFS= read -r -d '' candidate; do
+            case "$(file -b "$candidate")" in
+              *Mach-O*executable*) chmod +x "$candidate" ;;
+            esac
+          done < <(find "$dest/bin" -type f -print0)
+          chmod +x "$dest/v2rayN" "$dest/AmazTool"
+          install -m 0644 "$dest/v2rayN.icns" "$contents/Resources/AppIcon.icns"
+          printf '%s\n' 'When this file exists, app will not store configs under this folder' \
+            > "$dest/NotStoreConfigHere.txt"
+
+          cat > "$contents/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleDevelopmentRegion</key><string>en</string>
+            <key>CFBundleLocalizations</key>
+            <array>
+              <string>zh-Hans</string><string>zh-Hant</string><string>en</string><string>fa</string><string>fr</string><string>ru</string><string>hu</string>
+            </array>
+            <key>CFBundleDisplayName</key><string>v2rayN</string>
+            <key>CFBundleExecutable</key><string>v2rayN</string>
+            <key>CFBundleIconFile</key><string>AppIcon</string>
+            <key>CFBundleIconName</key><string>AppIcon</string>
+            <key>CFBundleIdentifier</key><string>2dust.v2rayN</string>
+            <key>CFBundleName</key><string>v2rayN</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>7.24.7</string>
+            <key>CSResourcesFileMapped</key><true/>
+            <key>NSHighResolutionCapable</key><true/>
+            <key>LSMinimumSystemVersion</key><string>13.6</string>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$contents/Info.plist"
+          ditto -c -k --keepParent "$(dirname "$contents")" "v2rayN-tsubasa-${SUFFIX}.zip"
+
+      - name: Verify packaged engine and smoke-test arm64
+        shell: bash
+        run: |
+          zip="v2rayN-tsubasa-${SUFFIX}.zip"
+          probe="$(mktemp -d "$RUNNER_TEMP/tsubasa-probe.XXXXXX")"
+          trap 'rm -rf "$probe"' EXIT
+          ditto -x -k "$zip" "$probe"
+          dest="$probe/v2rayN.app/Contents/MacOS"
+          exe="$dest/bin/tsubasa/tsubasa-engine"
+          test -x "$exe" && test -x "$dest/v2rayN" && test -x "$dest/AmazTool"
+          kind="$(file -b "$exe")"
+          printf '%s\n' "$kind"
+          case "$ARCH:$kind" in
+            arm64:*'Mach-O 64-bit executable arm64'*) ;;
+            x64:*'Mach-O 64-bit executable x86_64'*) ;;
+            *) echo "::error::Unexpected packaged engine architecture"; exit 1 ;;
+          esac
+          if [[ "$ARCH" == arm64 ]]; then
+            test "$(uname -m)" = arm64
+            python3 - "$exe" <<'PY'
+          import re
+          import subprocess
+          import sys
+          import tempfile
+          from pathlib import Path
+
+          with tempfile.TemporaryDirectory() as workdir:
+              config = Path(workdir) / "invalid.json"
+              config.write_text("{", encoding="utf-8")
+              result = subprocess.run(
+                  [sys.argv[1], "-config", str(config)],
+                  cwd=workdir,
+                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                  text=True, errors="replace", timeout=15, check=False,
+              )
+              print(result.stdout, end="")
+              if result.returncode <= 0 or not re.search(r"(?m)^TSUBASA_ERROR(?:[ \t]|$)", result.stdout):
+                  raise SystemExit(f"Expected TSUBASA_ERROR and a nonzero exit, got {result.returncode}")
+          PY
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2rayN-tsubasa-${{ matrix.suffix }}
+          path: v2rayN-tsubasa-${{ matrix.suffix }}.zip
+          if-no-files-found: error
+
+  release:
+    if: ${{ inputs.release_tag != '' }}
+    needs: build
+    runs-on: macos-26
+    permissions:
+      contents: write
+    concurrency:
+      group: tsubasa-macos-release-${{ inputs.release_tag }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v2rayN-tsubasa-macos-*
+          merge-multiple: true
+          path: release-assets
+      - name: Publish macOS ZIPs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          tag="$RELEASE_TAG"
+          if [[ "$tag" == -* ]] || ! git check-ref-format "refs/tags/$tag"; then
+            echo "::error::Invalid release tag"
+            exit 1
+          fi
+          assets=(
+            release-assets/v2rayN-tsubasa-macos-arm64.zip
+            release-assets/v2rayN-tsubasa-macos-64.zip
+          )
+          for asset in "${assets[@]}"; do
+            test -s "$asset"
+          done
+          notes="$RUNNER_TEMP/macos-release-notes.md"
+          cat > "$notes" <<'NOTES'
+          <!-- tsubasa-macos-preview -->
+          ### macOS 预览版（基于 v2rayN 7.24.7）
+
+          未做用户真机验收。CI 在 Apple Silicon runner 上仅验证了引擎原生启动及坏配置报错退出；Intel 包只核对了引擎架构，未运行。未验证真实节点握手、系统代理或 TUN。
+          本包未做开发者签名或公证。仅在确认来源可信后，解压并尝试在 Finder 中右键 `v2rayN.app` →「打开」；若系统不提供该选项，可在解压目录运行 `xattr -dr com.apple.quarantine ./v2rayN.app` 后重试。
+          NOTES
+
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            if gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" \
+              --title "v2rayN Tsubasa $tag" --notes-file "$notes" --latest; then
+              exit 0
+            fi
+            gh release view "$tag" >/dev/null
+          fi
+          gh release upload "$tag" "${assets[@]}" --clobber
+          gh release view "$tag" --json body --jq '.body // ""' > "$RUNNER_TEMP/current-notes.md"
+          if ! grep -Fq '<!-- tsubasa-macos-preview -->' "$RUNNER_TEMP/current-notes.md"; then
+            { cat "$RUNNER_TEMP/current-notes.md"; printf '\n\n'; cat "$notes"; } > "$RUNNER_TEMP/merged-notes.md"
+            gh release edit "$tag" --notes-file "$RUNNER_TEMP/merged-notes.md"
+          fi
