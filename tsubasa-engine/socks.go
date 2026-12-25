@@ -228,7 +228,7 @@ func bridge(ctx context.Context, a, b net.Conn) {
 			}
 			done <- struct{}{}
 		}()
-		buf := make([]byte, 32*1024)
+		buf := make([]byte, 64*1024)
 		for {
 			_ = src.SetReadDeadline(expiry()) // stream 可不支持 deadline，仍阻塞读取并记录活动。
 			n, err := src.Read(buf)
@@ -303,7 +303,19 @@ type udpAssociation struct {
 	mu         sync.Mutex
 	peer       netip.AddrPort
 	lastActive atomic.Int64
+	p          *packetIO
+	out        chan socksDatagram
+	closed     bool // 与 out 的发送及关闭共用 mu。
 }
+
+type socksDatagram struct {
+	peer netip.AddrPort
+	wire []byte
+	buf  *[2048]byte
+	at   time.Time
+}
+
+var socksDatagramPool = sync.Pool{New: func() any { return new([2048]byte) }}
 
 func (a *udpAssociation) touch() { a.lastActive.Store(time.Now().UnixNano()) }
 
@@ -324,11 +336,47 @@ func (a *udpAssociation) acceptPeer(from netip.AddrPort, filter endpoint) bool {
 
 func (a *udpAssociation) deliver(ip netip.Addr, port uint16, payload []byte) {
 	a.mu.Lock()
-	peer := a.peer
-	a.mu.Unlock()
-	if peer.IsValid() {
-		if _, err := a.sock.WriteToUDPAddrPort(buildSocksUDPHeader(ip, port, payload), peer); err == nil {
-			a.touch()
+	defer a.mu.Unlock()
+	if a.closed || !a.peer.IsValid() {
+		return
+	}
+	if len(a.out) == cap(a.out) { // 发送方由 mu 串行，接收方只会腾出槽位。
+		a.p.downFull.Add(1)
+		return
+	}
+	d := socksDatagram{peer: a.peer, at: time.Now()}
+	if len(payload) <= 2048-10 {
+		d.buf = socksDatagramPool.Get().(*[2048]byte)
+		d.wire = d.buf[:10+len(payload)]
+		copy(d.wire[:4], "\x00\x00\x00\x01") // RSV, FRAG=0, ATYP=IPv4。
+		ip4 := ip.As4()
+		copy(d.wire[4:8], ip4[:])
+		binary.BigEndian.PutUint16(d.wire[8:10], port)
+		copy(d.wire[10:], payload) // relay 可在 WritePacket 返回后复用输入。
+	} else {
+		d.wire = buildSocksUDPHeader(ip, port, payload)
+	}
+	a.out <- d
+}
+
+func (a *udpAssociation) sendDownlink() {
+	for d := range a.out {
+		switch {
+		case time.Since(d.at) > udpQueueMaxAge:
+			a.p.downStale.Add(1)
+		default:
+			err := a.sock.SetWriteDeadline(time.Now().Add(10 * time.Millisecond))
+			if err == nil {
+				_, err = a.sock.WriteToUDPAddrPort(d.wire, d.peer)
+			}
+			if err == nil {
+				a.touch()
+			} else if !errors.Is(err, net.ErrClosed) {
+				a.p.downWrite.Add(1)
+			}
+		}
+		if d.buf != nil {
+			socksDatagramPool.Put(d.buf)
 		}
 	}
 }
@@ -345,15 +393,34 @@ func (s *server) associate(c net.Conn, filter endpoint) {
 		return
 	}
 	defer sock.Close()
+	if err := sock.SetReadBuffer(1024 * 1024); err != nil {
+		log.Print("SOCKS UDP: could not set receive buffer")
+	}
+	if err := sock.SetWriteBuffer(512 * 1024); err != nil {
+		log.Print("SOCKS UDP: could not set send buffer")
+	}
 	port, ok := s.p.allocPort()
 	if !ok {
 		_ = writeReply(c, 1, netip.AddrPort{})
 		return
 	}
-	a := &udpAssociation{sock: sock}
+	a := &udpAssociation{sock: sock, p: s.p, out: make(chan socksDatagram, 8192)}
 	a.touch()
 	s.p.register(port, a)
-	defer s.p.releasePort(port)
+	writerDone := make(chan struct{})
+	go func() {
+		defer close(writerDone)
+		a.sendDownlink()
+	}()
+	defer func() {
+		s.p.releasePort(port)
+		_ = sock.Close()
+		a.mu.Lock()
+		a.closed = true
+		close(a.out)
+		a.mu.Unlock()
+		<-writerDone
+	}()
 	bound := sock.LocalAddr().(*net.UDPAddr).AddrPort()
 	if err := writeReply(c, 0, netip.AddrPortFrom(bound.Addr().Unmap(), bound.Port())); err != nil {
 		return

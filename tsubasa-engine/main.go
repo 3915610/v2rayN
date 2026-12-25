@@ -99,6 +99,7 @@ func run(args []string) error {
 		return errors.New(cfg.safe(fmt.Sprintf("relay configuration rejected: %v", err)))
 	}
 	p := newPacketIO(cfg.tunIP)
+	go p.logDrops(ctx)
 	client := relay.NewPacketClient(p, servers, rc, 15*time.Second)
 	s := newServer(ctx, client, p, ln, cfg.safe)
 	started := make(chan error, 1)
