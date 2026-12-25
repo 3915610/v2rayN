@@ -132,7 +132,7 @@ jobs:
           kind="$(file -b "$exe")"
           printf '%s\n' "$kind"
           case "$ARCH:$kind" in
-            arm64:*'Mach-O 64-bit'*arm64*)) ;;
+            arm64:*'Mach-O 64-bit'*arm64*) ;;
             x64:*'Mach-O 64-bit executable x86_64'*) ;;
             *) echo "::error::Unexpected packaged engine architecture"; exit 1 ;;
           esac
