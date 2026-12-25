@@ -69,76 +69,32 @@ public partial class CoreConfigV2rayService
         {
             var protocolExtra = _node.GetProtocolExtra();
             var muxEnabled = _node.MuxEnabled ?? false;
+            outbound.mux = null;
+            outbound.settings = new();
             switch (_node.ConfigType)
             {
                 case EConfigType.VMess:
                     {
-                        VnextItem4Ray vnextItem;
-                        if (outbound.settings.vnext.Count <= 0)
-                        {
-                            vnextItem = new VnextItem4Ray();
-                            outbound.settings.vnext.Add(vnextItem);
-                        }
-                        else
-                        {
-                            vnextItem = outbound.settings.vnext.First();
-                        }
-                        vnextItem.address = _node.Address;
-                        vnextItem.port = _node.Port;
-
-                        UsersItem4Ray usersItem;
-                        if (vnextItem.users.Count <= 0)
-                        {
-                            usersItem = new UsersItem4Ray();
-                            vnextItem.users.Add(usersItem);
-                        }
-                        else
-                        {
-                            usersItem = vnextItem.users.First();
-                        }
-
-                        usersItem.id = _node.Password;
-                        usersItem.alterId = int.TryParse(protocolExtra?.AlterId, out var result) ? result : 0;
-                        usersItem.email = Global.UserEMail;
-                        if (Global.VmessSecurities.Contains(protocolExtra.VmessSecurity))
-                        {
-                            usersItem.security = protocolExtra.VmessSecurity;
-                        }
-                        else
-                        {
-                            usersItem.security = Global.DefaultSecurity;
-                        }
+                        outbound.settings.address = _node.Address;
+                        outbound.settings.port = _node.Port;
+                        outbound.settings.id = _node.Password;
+                        outbound.settings.alterId = int.TryParse(protocolExtra?.AlterId, out var result) ? result : 0;
+                        outbound.settings.email = Global.UserEMail;
+                        outbound.settings.security = Global.VmessSecurities.Contains(protocolExtra.VmessSecurity)
+                            ? protocolExtra.VmessSecurity : Global.DefaultSecurity;
 
                         FillOutboundMux(outbound, muxEnabled, muxEnabled);
-
-                        outbound.settings.servers = null;
                         break;
                     }
                 case EConfigType.Shadowsocks:
                     {
-                        ServersItem4Ray serversItem;
-                        if (outbound.settings.servers.Count <= 0)
-                        {
-                            serversItem = new ServersItem4Ray();
-                            outbound.settings.servers.Add(serversItem);
-                        }
-                        else
-                        {
-                            serversItem = outbound.settings.servers.First();
-                        }
-                        serversItem.address = _node.Address;
-                        serversItem.port = _node.Port;
-                        serversItem.password = _node.Password;
-                        serversItem.method = AppManager.Instance.GetShadowsocksSecurities(_node).Contains(protocolExtra.SsMethod)
+                        outbound.settings.address = _node.Address;
+                        outbound.settings.port = _node.Port;
+                        outbound.settings.password = _node.Password;
+                        outbound.settings.method = AppManager.Instance.GetShadowsocksSecurities(_node).Contains(protocolExtra.SsMethod)
                             ? protocolExtra.SsMethod : "none";
-                        serversItem.uot = protocolExtra.Uot == true ? true : null;
-
-                        serversItem.ota = false;
-                        serversItem.level = 1;
-
-                        FillOutboundMux(outbound);
-
-                        outbound.settings.vnext = null;
+                        outbound.settings.uot = protocolExtra.Uot == true ? true : null;
+                        outbound.settings.level = 1;
                         break;
                     }
                 case EConfigType.Tsubasa:
@@ -197,67 +153,21 @@ public partial class CoreConfigV2rayService
                     }
                 case EConfigType.VLESS:
                     {
-                        VnextItem4Ray vnextItem;
-                        if (outbound.settings.vnext?.Count <= 0)
-                        {
-                            vnextItem = new VnextItem4Ray();
-                            outbound.settings.vnext.Add(vnextItem);
-                        }
-                        else
-                        {
-                            vnextItem = outbound.settings.vnext.First();
-                        }
-                        vnextItem.address = _node.Address;
-                        vnextItem.port = _node.Port;
-
-                        UsersItem4Ray usersItem;
-                        if (vnextItem.users.Count <= 0)
-                        {
-                            usersItem = new UsersItem4Ray();
-                            vnextItem.users.Add(usersItem);
-                        }
-                        else
-                        {
-                            usersItem = vnextItem.users.First();
-                        }
-                        usersItem.id = _node.Password;
-                        usersItem.email = Global.UserEMail;
-                        usersItem.encryption = protocolExtra.VlessEncryption;
-
-                        if (protocolExtra.Flow.IsNullOrEmpty())
-                        {
-                            FillOutboundMux(outbound, muxEnabled, muxEnabled);
-                        }
-                        else
-                        {
-                            usersItem.flow = protocolExtra.Flow;
-                            FillOutboundMux(outbound, false, muxEnabled);
-                        }
-                        outbound.settings.servers = null;
+                        outbound.settings.address = _node.Address;
+                        outbound.settings.port = _node.Port;
+                        outbound.settings.id = _node.Password;
+                        outbound.settings.email = Global.UserEMail;
+                        outbound.settings.encryption = protocolExtra.VlessEncryption;
+                        outbound.settings.flow = protocolExtra.Flow.IsNullOrEmpty() ? null : protocolExtra.Flow;
+                        FillOutboundMux(outbound, muxEnabled && outbound.settings.flow is null, muxEnabled);
                         break;
                     }
                 case EConfigType.Trojan:
                     {
-                        ServersItem4Ray serversItem;
-                        if (outbound.settings.servers.Count <= 0)
-                        {
-                            serversItem = new ServersItem4Ray();
-                            outbound.settings.servers.Add(serversItem);
-                        }
-                        else
-                        {
-                            serversItem = outbound.settings.servers.First();
-                        }
-                        serversItem.address = _node.Address;
-                        serversItem.port = _node.Port;
-                        serversItem.password = _node.Password;
-
-                        serversItem.ota = false;
-                        serversItem.level = 1;
-
-                        FillOutboundMux(outbound);
-
-                        outbound.settings.vnext = null;
+                        outbound.settings.address = _node.Address;
+                        outbound.settings.port = _node.Port;
+                        outbound.settings.password = _node.Password;
+                        outbound.settings.level = 1;
                         break;
                     }
                 case EConfigType.Hysteria2:
@@ -320,19 +230,24 @@ public partial class CoreConfigV2rayService
     {
         try
         {
-            outbound.mux.enabled = false;
-            outbound.mux.concurrency = -1;
+            outbound.mux = null;
+            if (_node.ConfigType is not (EConfigType.VLESS or EConfigType.VMess) || !(enabledTCP || enabledUDP))
+            {
+                outbound.settings.multiplex = null;
+                return;
+            }
 
+            var mux = new Mux4Ray { enabled = true };
+            outbound.settings.multiplex = mux;
             if (enabledTCP)
             {
-                outbound.mux.enabled = true;
-                outbound.mux.concurrency = _config.Mux4RayItem.Concurrency;
+                mux.concurrency = _config.Mux4RayItem.Concurrency;
             }
-            else if (enabledUDP)
+            else
             {
-                outbound.mux.enabled = true;
-                outbound.mux.xudpConcurrency = _config.Mux4RayItem.XudpConcurrency;
-                outbound.mux.xudpProxyUDP443 = _config.Mux4RayItem.XudpProxyUDP443;
+                mux.concurrency = -1;
+                mux.xudpConcurrency = _config.Mux4RayItem.XudpConcurrency;
+                mux.xudpProxyUDP443 = _config.Mux4RayItem.XudpProxyUDP443;
             }
         }
         catch (Exception ex)

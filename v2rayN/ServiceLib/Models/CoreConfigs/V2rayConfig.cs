@@ -132,7 +132,7 @@ public class Outbounds4Ray
 
     public StreamSettings4Ray streamSettings { get; set; }
 
-    public Mux4Ray mux { get; set; }
+    public Mux4Ray? mux { get; set; }
 }
 
 public class Outboundsettings4Ray
@@ -150,6 +150,24 @@ public class Outboundsettings4Ray
     public object? address { get; set; }
 
     public int? port { get; set; }
+
+    public string? id { get; set; }
+
+    public int? alterId { get; set; }
+
+    public string? security { get; set; }
+
+    public string? encryption { get; set; }
+
+    public string? flow { get; set; }
+
+    public string? password { get; set; }
+
+    public string? method { get; set; }
+
+    public bool? uot { get; set; }
+
+    public Mux4Ray? multiplex { get; set; }
 
     public string? user { get; set; }
 

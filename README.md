@@ -16,11 +16,11 @@ curl -fsSL https://raw.githubusercontent.com/3915610/tsubasa/main/deploy/install
 
 部署完成后把输出的 `tsubasa://import/v1/…` 导入链接粘贴到 Android、Windows 或 macOS 客户端即可。
 
-支持 Tsubasa 协议的 Windows / macOS 客户端，基于 7.24.7 新增 Tsubasa 节点类型。Windows x64 已真机验证；**macOS（Apple Silicon / Intel，Avalonia 版）为预览版，未真机验**。当前版本为 **`v7.24.7-tsubasa.3`**。
+支持 Tsubasa 协议的 Windows / macOS 客户端，基于 7.24.7 新增 Tsubasa 节点类型。Windows x64 已真机验证；**macOS（Apple Silicon / Intel，Avalonia 版）为预览版，未真机验**。当前版本为 **`v7.24.7-tsubasa.4`**。
 
 ## 下载与运行
 
-从 [Releases](https://github.com/3915610/v2rayN/releases) 下载最新版（`v7.24.7-tsubasa.3`）对应平台 ZIP 包，解压到独立目录后即可运行。包内已包含 xray、sing-box 等核心及 Tsubasa 引擎，无需另行下载。
+从 [Releases](https://github.com/3915610/v2rayN/releases) 下载最新版（`v7.24.7-tsubasa.4`）对应平台 ZIP 包，解压到独立目录后即可运行。包内已包含 xray、sing-box 等核心及 Tsubasa 引擎，无需另行下载。
 
 | 平台 | 文件 |
 | --- | --- |
