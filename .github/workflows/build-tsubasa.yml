@@ -24,7 +24,7 @@ jobs:
         shell: bash
         working-directory: tsubasa-engine
         env:
-          ENGINE_VERSION: v7.24.7-tsubasa.5
+          ENGINE_VERSION: v7.24.7-tsubasa.6
         run: |
           go test ./...
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.engineVersion=$ENGINE_VERSION" -o tsubasa-engine.exe .
@@ -35,7 +35,7 @@ jobs:
         run: |
           version=$(./tsubasa-engine.exe -version)
           printf '%s\n' "$version"
-          test "$version" = 'tsubasa-engine v7.24.7-tsubasa.5 (tsubasa 312.25)'
+          test "$version" = 'tsubasa-engine v7.24.7-tsubasa.6 (tsubasa 312.25)'
       - name: Build v2rayN WPF
         shell: bash
         working-directory: ./v2rayN

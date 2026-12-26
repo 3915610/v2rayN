@@ -106,6 +106,9 @@ func run(args []string) error {
 		Inner:      []netip.Prefix{netip.PrefixFrom(cfg.tunIP, 32)},
 		Logger:     log.New(os.Stderr, "tsubasa: ", log.LstdFlags),
 	}
+	if cfg.PortHopSeconds > 0 {
+		rc.Hop = -1 // PortHop owns session rotation.
+	}
 	rc.Calib.DiscoverMTU = true
 	if err := rc.Validate(); err != nil {
 		return errors.New(cfg.safe(fmt.Sprintf("relay configuration rejected: %v", err)))

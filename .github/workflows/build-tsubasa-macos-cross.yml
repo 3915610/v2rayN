@@ -44,7 +44,7 @@ jobs:
         shell: bash
         env:
           ENGINE_GOARCH: ${{ matrix.goarch }}
-          ENGINE_VERSION: 'v7.24.7-tsubasa.5'
+          ENGINE_VERSION: 'v7.24.7-tsubasa.6'
         run: |
           go test ./...
           GOOS=darwin GOARCH="$ENGINE_GOARCH" CGO_ENABLED=0 go build \

@@ -16,11 +16,11 @@ curl -fsSL https://raw.githubusercontent.com/3915610/tsubasa/main/deploy/install
 
 部署完成后把输出的 `tsubasa://import/v1/…` 导入链接粘贴到 Android、Windows 或 macOS 客户端即可。
 
-本项目是支持 Tsubasa 节点的 Windows / macOS 客户端，基于 v2rayN 7.24.7。当前版本 **`v7.24.7-tsubasa.5`** 的内置引擎已升级至 **tsubasa 312.25**，与 **312.25 服务端**配套。Windows x64 上一版已通过真机验证，本次引擎升级后待复验；macOS arm64 为预览包，未做用户真机验收。
+本项目是支持 Tsubasa 节点的 Windows / macOS 客户端，基于 v2rayN 7.24.7。当前版本 **`v7.24.7-tsubasa.6`** 的内置引擎已升级至 **tsubasa 312.25**，与 **312.25 服务端**配套。Windows x64 上一版已通过真机验证，本次引擎升级后待复验；macOS arm64 为预览包，未做用户真机验收。
 
 ## 下载与运行
 
-从 [Releases](https://github.com/3915610/v2rayN/releases) 下载 `v7.24.7-tsubasa.5` 对应平台 ZIP 包，解压到独立目录。包内已包含 xray、sing-box 等核心及 Tsubasa 引擎，无需另行下载。
+从 [Releases](https://github.com/3915610/v2rayN/releases) 下载 `v7.24.7-tsubasa.6` 对应平台 ZIP 包，解压到独立目录。包内已包含 xray、sing-box 等核心及 Tsubasa 引擎，无需另行下载。
 
 | 平台 | 文件 |
 | --- | --- |
@@ -45,6 +45,8 @@ macOS arm64 包解压后打开 `v2rayN.app`。Linux 交叉构建不运行 macOS 
 ### 端口跳跃
 
 `Port Range` 格式为 `FIRST-LAST`，须满足 `1 <= FIRST < LAST <= 65535`；`Port Hop Seconds` 为 `0` 时关闭端口跳跃，启用时至少为 `5` 秒。端口跳跃与 `faketcp` 不兼容；本客户端固定使用 UDP 传输，不受此限制。
+
+高丢包线路建议 `Port Hop Seconds` 设 **30**、paths **4**、FEC 开启；.6 起 packet FEC 定额按 generation 实际大小缩放，低速/QUIC 流量不再产生数倍冗余。
 
 例如，将 `Port Range` 设为 `30000-50000`、`Port Hop Seconds` 设为 `30`，表示每 30 秒在该范围内切换端口。服务端也必须为整个端口段配置 `REDIRECT` 转发，或直接监听该端口段；仅填写客户端字段不足以启用端口跳跃。部署方式见 [Tsubasa 服务端仓库](https://github.com/3915610/tsubasa)。
 
