@@ -1,6 +1,6 @@
 module github.com/3915610/tsubasa-engine
 
-go 1.27.3
+go 1.27.5
 
 require github.com/AFK-in-RL/tsubasa v0.0.0
 
@@ -13,4 +13,4 @@ require (
 	golang.org/x/time v0.16.0 // indirect
 )
 
-replace github.com/AFK-in-RL/tsubasa => github.com/3915610/tsubasa v0.0.0-20261224102731-af6028d7310b
+replace github.com/AFK-in-RL/tsubasa => github.com/3915610/tsubasa v0.0.0-20261226143252-623db0dcc0e2

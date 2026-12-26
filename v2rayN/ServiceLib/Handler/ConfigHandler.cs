@@ -1022,7 +1022,7 @@ public static class ConfigHandler
             }
             var first = int.Parse(range.Groups[1].Value);
             var last = int.Parse(range.Groups[2].Value);
-            if (first < 1 || first > last || last > 65535)
+            if (first < 1 || first >= last || last > 65535)
             {
                 return -1;
             }

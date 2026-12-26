@@ -20,6 +20,13 @@ import (
 	"github.com/AFK-in-RL/tsubasa/relay"
 )
 
+// Release builds set engineVersion with -X main.engineVersion=...
+var engineVersion = "dev"
+
+func versionLine() string {
+	return "tsubasa-engine " + engineVersion + " (tsubasa 312.25)"
+}
+
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stdout, "TSUBASA_ERROR", strings.Join(strings.Fields(err.Error()), " "))
@@ -28,12 +35,17 @@ func main() {
 }
 
 func run(args []string) error {
+	if len(args) == 1 && args[0] == "-version" {
+		_, err := fmt.Fprintln(os.Stdout, versionLine())
+		return err
+	}
 	fs := flag.NewFlagSet("tsubasa-engine", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	path := fs.String("config", "", "configuration file")
 	if err := fs.Parse(args); err != nil || *path == "" || fs.NArg() != 0 {
 		return errors.New("expected -config <file>")
 	}
+	log.Print(versionLine())
 	data, err := os.ReadFile(*path)
 	if err != nil {
 		return fmt.Errorf("cannot read config file %s: %w", *path, err)

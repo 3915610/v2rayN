@@ -40,7 +40,7 @@ public class TsubasaFmt
             if (endpoint.Groups["last"].Success)
             {
                 var last = int.Parse(endpoint.Groups["last"].Value);
-                if (last < port || last > 65535)
+                if (last <= port || last > 65535)
                 {
                     return null;
                 }
