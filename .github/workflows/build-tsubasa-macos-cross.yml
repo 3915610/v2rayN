@@ -44,7 +44,7 @@ jobs:
         shell: bash
         env:
           ENGINE_GOARCH: ${{ matrix.goarch }}
-          ENGINE_VERSION: 'v7.24.7-tsubasa.6'
+          ENGINE_VERSION: 'v7.24.7-tsubasa.7'
         run: |
           go test ./...
           GOOS=darwin GOARCH="$ENGINE_GOARCH" CGO_ENABLED=0 go build \
@@ -82,6 +82,7 @@ jobs:
           cp -a "$src"/. "$dest"/
           mkdir -p "$dest/bin/tsubasa"
           install -m 0755 "$RUNNER_TEMP/tsubasa-engine" "$dest/bin/tsubasa/tsubasa-engine"
+          mkdir -p "$dest/licenses/tsubasa" && install -m 0644 licenses/tsubasa/LICENSE licenses/tsubasa/NOTICE "$dest/licenses/tsubasa/"
           find "$dest" -type f -name '*.pdb' -delete
           while IFS= read -r -d '' candidate; do
             case "$(file -b "$candidate")" in

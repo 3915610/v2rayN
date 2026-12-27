@@ -47,7 +47,7 @@ jobs:
         shell: bash
         env:
           ENGINE_GOARCH: ${{ matrix.goarch }}
-          ENGINE_VERSION: 'v7.24.7-tsubasa.6'
+          ENGINE_VERSION: 'v7.24.7-tsubasa.7'
         run: |
           go test ./...
           GOOS=darwin GOARCH="$ENGINE_GOARCH" CGO_ENABLED=0 go build \
@@ -93,6 +93,7 @@ jobs:
           ditto "$src" "$dest"
           mkdir -p "$dest/bin/tsubasa"
           install -m 0755 "$RUNNER_TEMP/tsubasa-engine" "$dest/bin/tsubasa/tsubasa-engine"
+          mkdir -p "$dest/licenses/tsubasa" && install -m 0644 licenses/tsubasa/LICENSE licenses/tsubasa/NOTICE "$dest/licenses/tsubasa/"
           find "$dest" -type f -name '*.pdb' -delete
           while IFS= read -r -d '' candidate; do
             case "$(file -b "$candidate")" in
@@ -215,7 +216,7 @@ jobs:
           <!-- tsubasa-macos-preview -->
           ### macOS 预览版（基于 v2rayN 7.24.7）
 
-          未做用户真机验收。CI 在 Apple Silicon runner 上核对了打包前引擎的版本输出 `tsubasa-engine v7.24.7-tsubasa.6 (tsubasa 312.25)`，并验证了解包后的引擎遇到坏配置时报错退出；Intel 包只核对了引擎架构，未运行。未验证真实节点握手、系统代理或 TUN。
+          未做用户真机验收。CI 在 Apple Silicon runner 上核对了打包前引擎的版本输出 `tsubasa-engine v7.24.7-tsubasa.7 (tsubasa 312.25)`，并验证了解包后的引擎遇到坏配置时报错退出；Intel 包只核对了引擎架构，未运行。未验证真实节点握手、系统代理或 TUN。
           本包未做开发者签名或公证。仅在确认来源可信后，解压并尝试在 Finder 中右键 `v2rayN.app` →「打开」；若系统不提供该选项，可在解压目录运行 `xattr -dr com.apple.quarantine ./v2rayN.app` 后重试。
           NOTES
 
